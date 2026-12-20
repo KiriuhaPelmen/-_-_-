@@ -1,2 +1,2095 @@
-# Guess Flags
-КВИИИИИИИИИИИИИИИИИИИИИИИИИЗЗЗЗЗЗЗЗЗЗЗЗЗЗ
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Угадай столицу</title>
+<script src="https://cdn.tailwindcss.com/3.4.5"></script>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-3 sm:p-6 select-none">
+
+<div class="w-full max-w-2xl relative">
+
+  <!-- Кнопка звука -->
+  <button id="btnSound" title="Включить/выключить звук" aria-label="Звук"
+    class="fixed top-3 right-3 z-50 w-14 h-14 rounded-2xl bg-slate-800/90 border border-slate-700 hover:bg-slate-700 active:scale-95 transition text-2xl shadow-lg">
+    🔇
+  </button>
+
+  <!-- Главное меню -->
+  <section id="menu" class="text-center bg-slate-800/70 rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-700/60">
+    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent">
+      Угадай флаг
+    </h1>
+    <p class="mt-3 text-slate-400 text-base sm:text-lg">Посмотри на фото и напиши название страны</p>
+    <button id="btnPlay"
+      class="mt-8 w-full sm:w-auto px-12 py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 transition shadow-lg shadow-sky-900/50">
+      ▶ Играть
+    </button>
+    <button id="btnOtherGames"
+      class="mt-4 w-full sm:w-auto px-12 py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-violet-500 hover:bg-violet-400 active:scale-95 transition shadow-lg shadow-violet-900/50">
+      🎮 Другие игры
+    </button>
+    <p id="hintSound" class="mt-4 text-slate-500 text-sm">Нажмите, чтобы включить музыку 🎵</p>
+  </section>
+
+  <!-- Другие игры -->
+  <section id="otherGames" class="hidden text-center bg-slate-800/70 rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-700/60">
+    <h2 class="text-2xl sm:text-3xl font-bold">Другие игры</h2>
+    <p class="mt-2 text-slate-400">Выберите игру</p>
+    <div class="mt-8 flex flex-col gap-4">
+      <button id="btnContourGame"
+        class="w-full py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-teal-500 hover:bg-teal-400 active:scale-95 transition shadow-lg shadow-teal-900/40">
+        🗺 Угадай страну по контуру
+      </button>
+      <button id="btnCapitalGame"
+        class="w-full py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-pink-500 hover:bg-pink-400 active:scale-95 transition shadow-lg shadow-pink-900/40">
+        🏙 Угадай столицу страны
+      </button>
+      <button id="btnScrambleGame"
+        class="w-full py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition shadow-lg shadow-amber-900/40">
+        🔤 Угадай страну по буквам
+      </button>
+      <button id="btnOtherBack"
+        class="mt-2 w-full py-3 min-h-[48px] rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+        ← Назад
+      </button>
+    </div>
+  </section>
+
+  <!-- Выбор уровня -->
+  <section id="levels" class="hidden text-center bg-slate-800/70 rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-700/60">
+    <h2 class="text-2xl sm:text-3xl font-bold">Выберите Уровень.</h2>
+    <p id="levelsSubtitle" class="mt-2 text-slate-400">На каждом уровне 30 флагов</p>
+    <p class="mt-1 text-slate-500 text-sm">Пропустить можно 3 раза</p>
+    <div class="mt-8 flex flex-col gap-4">
+      <button data-level="easy"
+        class="w-full py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 transition shadow-lg shadow-emerald-900/40">
+        Лёгкий
+      </button>
+      <button data-level="medium"
+        class="w-full py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition shadow-lg shadow-amber-900/40">
+        Средний
+      </button>
+      <button data-level="hard"
+        class="w-full py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-rose-500 hover:bg-rose-400 active:scale-95 transition shadow-lg shadow-rose-900/40">
+        Сложный
+      </button>
+      <button id="btnBack"
+        class="mt-2 w-full py-3 min-h-[48px] rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+        ← Назад
+      </button>
+    </div>
+  </section>
+
+  <!-- Игра (флаги) -->
+  <section id="game" class="hidden bg-slate-800/70 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-700/60">
+    <div class="flex items-center justify-between text-sm text-slate-400 mb-3">
+      <span id="progress">Флаг 1 / 30</span>
+      <span class="flex items-center gap-3">
+        <span>Пропуски: <strong id="skipsLeft" class="text-amber-400">3</strong></span>
+        <span>Счёт: <strong id="score" class="text-emerald-400">0</strong></span>
+      </span>
+    </div>
+    <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mb-5">
+      <div id="bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+    </div>
+
+    <div class="flex items-center justify-center bg-slate-900/60 rounded-2xl p-4 mb-5 ring-1 ring-slate-700">
+      <img id="flagImg" alt="Флаг" class="w-full max-w-[320px] h-auto max-h-[200px] rounded-lg shadow-lg" />
+    </div>
+
+    <input id="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+      placeholder="Введите название страны..."
+      class="w-full px-4 py-4 min-h-[56px] text-lg rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-sky-500 focus:outline-none transition" />
+
+    <div id="feedback" class="mt-3 min-h-[28px] text-center font-semibold text-lg"></div>
+
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button id="btnCheck"
+        class="py-4 min-h-[56px] text-lg font-bold rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 transition">
+        Проверить
+      </button>
+      <button id="btnSkip"
+        class="py-4 min-h-[56px] text-lg font-bold rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition">
+        Пропустить (3)
+      </button>
+    </div>
+    <button id="btnQuit"
+      class="mt-3 w-full py-3 min-h-[48px] rounded-2xl bg-slate-700/70 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+      ← В меню уровней
+    </button>
+  </section>
+
+  <!-- Игра 2 (контуры) -->
+  <section id="contourGame" class="hidden bg-slate-800/70 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-700/60">
+    <div class="flex items-center justify-between text-sm text-slate-400 mb-3">
+      <span id="cProgress">Контур 1 / 12</span>
+      <span class="flex items-center gap-3">
+        <span>Пропуски: <strong id="cSkipsLeft" class="text-amber-400">3</strong></span>
+        <span>Счёт: <strong id="cScore" class="text-emerald-400">0</strong></span>
+      </span>
+    </div>
+    <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mb-5">
+      <div id="cBar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+    </div>
+
+    <div class="flex items-center justify-center bg-slate-900/60 rounded-2xl p-4 mb-5 ring-1 ring-slate-700">
+      <svg id="contourSvg" viewBox="0 0 1000 600" class="w-full max-w-[440px] h-[220px] sm:h-[260px]" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Контур страны">
+        <path id="contourPath" fill="#5eead4" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"
+          stroke-dasharray="0" vector-effect="non-scaling-stroke"></path>
+      </svg>
+    </div>
+
+    <input id="cAnswer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+      placeholder="Введите название страны..."
+      class="w-full px-4 py-4 min-h-[56px] text-lg rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-teal-500 focus:outline-none transition" />
+
+    <div id="cFeedback" class="mt-3 min-h-[28px] text-center font-semibold text-lg"></div>
+
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button id="cBtnCheck"
+        class="py-4 min-h-[56px] text-lg font-bold rounded-2xl bg-teal-500 hover:bg-teal-400 active:scale-95 transition">
+        Проверить
+      </button>
+      <button id="cBtnSkip"
+        class="py-4 min-h-[56px] text-lg font-bold rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition">
+        Пропустить (3)
+      </button>
+    </div>
+    <button id="cBtnQuit"
+      class="mt-3 w-full py-3 min-h-[48px] rounded-2xl bg-slate-700/70 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+      ← В меню уровней
+    </button>
+  </section>
+
+  <!-- Игра 3 (столицы) -->
+  <section id="capitalGame" class="hidden bg-slate-800/70 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-700/60">
+    <div class="flex items-center justify-between text-sm text-slate-400 mb-3">
+      <span id="kProgress">Вопрос 1 / 30</span>
+      <span class="flex items-center gap-3">
+        <span>Пропуски: <strong id="kSkipsLeft" class="text-amber-400">3</strong></span>
+        <span>Счёт: <strong id="kScore" class="text-emerald-400">0</strong></span>
+      </span>
+    </div>
+    <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mb-5">
+      <div id="kBar" class="h-full bg-gradient-to-r from-pink-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+    </div>
+
+    <div class="bg-slate-900/60 rounded-2xl p-5 sm:p-7 mb-5 ring-1 ring-slate-700 text-center">
+      <p class="text-slate-400 text-sm sm:text-base">Назовите столицу</p>
+      <p id="kQuestion" class="mt-2 text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-pink-400 to-emerald-400 bg-clip-text text-transparent">
+        Эстонии
+      </p>
+      <p id="kHint" class="mt-3 text-slate-500 text-sm min-h-[20px]"></p>
+      <button id="kBtnHint" type="button"
+        class="mt-4 px-5 py-2 min-h-[40px] text-sm rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+        💡 Подсказка
+      </button>
+    </div>
+
+    <input id="kAnswer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+      placeholder="Введите название столицы..."
+      class="w-full px-4 py-4 min-h-[56px] text-lg rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-pink-500 focus:outline-none transition" />
+
+    <div id="kFeedback" class="mt-3 min-h-[28px] text-center font-semibold text-lg"></div>
+
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button id="kBtnCheck"
+        class="py-4 min-h-[56px] text-lg font-bold rounded-2xl bg-pink-500 hover:bg-pink-400 active:scale-95 transition">
+        Проверить
+      </button>
+      <button id="kBtnSkip"
+        class="py-4 min-h-[56px] text-lg font-bold rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition">
+        Пропустить (3)
+      </button>
+    </div>
+    <button id="kBtnQuit"
+      class="mt-3 w-full py-3 min-h-[48px] rounded-2xl bg-slate-700/70 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+      ← В меню уровней
+    </button>
+  </section>
+
+  <!-- Игра 4 (перемешанные буквы) -->
+  <section id="scrambleGame" class="hidden bg-slate-800/70 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-700/60">
+    <div class="flex items-center justify-between text-sm text-slate-400 mb-3">
+      <span id="sProgress">Слово 1 / 30</span>
+      <span class="flex items-center gap-3">
+        <span>Пропуски: <strong id="sSkipsLeft" class="text-amber-400">3</strong></span>
+        <span>Счёт: <strong id="sScore" class="text-emerald-400">0</strong></span>
+      </span>
+    </div>
+    <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden mb-5">
+      <div id="sBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+    </div>
+
+    <div class="bg-slate-900/60 rounded-2xl p-5 sm:p-7 mb-5 ring-1 ring-slate-700 text-center">
+      <p class="text-slate-400 text-sm sm:text-base">Перемешанные буквы — угадайте страну</p>
+      <p id="sWord" class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-widest break-words bg-gradient-to-r from-amber-400 to-emerald-400 bg-clip-text text-transparent">
+        Тикай
+      </p>
+      <p id="sHint" class="mt-3 text-slate-500 text-sm min-h-[20px]"></p>
+      <button id="sBtnHint" type="button"
+        class="mt-4 px-5 py-2 min-h-[40px] text-sm rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+        💡 Открыть букву
+      </button>
+      <p id="sHintLimit" class="mt-2 text-slate-500 text-xs">Можно открыть не всё слово — только часть букв</p>
+    </div>
+
+    <input id="sAnswer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+      placeholder="Введите название страны..."
+      class="w-full px-4 py-4 min-h-[56px] text-lg rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-amber-500 focus:outline-none transition" />
+
+    <div id="sFeedback" class="mt-3 min-h-[28px] text-center font-semibold text-lg"></div>
+
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button id="sBtnCheck"
+        class="py-4 min-h-[56px] text-lg font-bold rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition">
+        Проверить
+      </button>
+      <button id="sBtnSkip"
+        class="py-4 min-h-[56px] text-lg font-bold rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition">
+        Пропустить (3)
+      </button>
+    </div>
+    <button id="sBtnQuit"
+      class="mt-3 w-full py-3 min-h-[48px] rounded-2xl bg-slate-700/70 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+      ← В меню уровней
+    </button>
+  </section>
+
+  <!-- Результат -->
+  <section id="result" class="hidden text-center bg-slate-800/70 rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-700/60">
+    <h2 class="text-3xl font-extrabold">Игра окончена!</h2>
+    <p id="resultText" class="mt-4 text-xl text-slate-300"></p>
+    <p id="resultLevel" class="mt-2 text-slate-400"></p>
+    <div class="mt-8 flex flex-col gap-4">
+      <button id="btnAgain"
+        class="py-4 min-h-[56px] text-xl font-bold rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 transition">
+        🔁 Играть снова
+      </button>
+      <button id="btnMenu"
+        class="py-3 min-h-[48px] rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 transition text-slate-300">
+        В главное меню
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= МУЗЫКА И ЗВУКИ (Web Audio, без внешних файлов) ================= */
+const Audio2 = (() => {
+  let ctx = null;
+  let master = null;
+  let musicGain = null;
+  let enabled = false;
+  let musicTimer = null;
+  let scene = "menu";
+  let step = 0;
+
+  const SCENES = {
+    menu:   { bpm: 96,  wave: "triangle", base: 60, notes: [0, 4, 7, 12, 7, 4, 2, 7, 0, 5, 9, 12, 9, 5, 4, 7] },
+    levels: { bpm: 104, wave: "sine",     base: 62, notes: [0, 3, 7, 10, 7, 3, 5, 7, 0, 4, 7, 12, 7, 4, 2, 5] },
+    game:   { bpm: 126, wave: "square",   base: 57, notes: [0, 7, 5, 7, 3, 7, 5, 10, 0, 7, 5, 7, 3, 10, 7, 5] },
+    result: { bpm: 88,  wave: "triangle", base: 65, notes: [0, 4, 7, 4, 9, 7, 4, 0, 2, 5, 9, 5, 7, 4, 2, 0] }
+  };
+
+  function ensure() {
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.0;
+      master.connect(ctx.destination);
+      musicGain = ctx.createGain();
+      musicGain.gain.value = 0.10;
+      musicGain.connect(master);
+      return true;
+    } catch (e) {
+      ctx = null;
+      return false;
+    }
+  }
+
+  function resume() {
+    if (ctx && ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+  }
+
+  function midiToFreq(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  function playTone(freq, dur, vol, wave, when, dest) {
+    if (!ctx) return;
+    const t = when || ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = wave || "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.1), t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(dest || master);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+
+  function tick() {
+    if (!enabled || !ctx) return;
+    const sc = SCENES[scene] || SCENES.menu;
+    const beat = 60 / sc.bpm;
+    const idx = step % sc.notes.length;
+    const semi = sc.notes[idx];
+    const freq = midiToFreq(sc.base + semi);
+    playTone(freq, beat * 0.9, 0.22, sc.wave, ctx.currentTime, musicGain);
+    if (idx % 4 === 0) {
+      playTone(midiToFreq(sc.base - 12), beat * 1.6, 0.18, "sine", ctx.currentTime, musicGain);
+    }
+    if (idx % 2 === 0) {
+      playTone(120, 0.08, 0.10, "sawtooth", ctx.currentTime, musicGain);
+    }
+    step++;
+    musicTimer = setTimeout(tick, beat * 1000);
+  }
+
+  function startMusic() {
+    if (!enabled || !ctx) return;
+    if (musicTimer) return;
+    musicTimer = setTimeout(tick, 60);
+  }
+
+  function stopMusic() {
+    if (musicTimer) {
+      clearTimeout(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  function setEnabled(on) {
+    if (on) {
+      if (!ensure()) return false;
+      resume();
+      enabled = true;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 0.25);
+      startMusic();
+    } else {
+      enabled = false;
+      stopMusic();
+      if (ctx && master) {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.linearRampToValueAtTime(0.0, ctx.currentTime + 0.15);
+      }
+    }
+    return enabled;
+  }
+
+  function setScene(name) {
+    if (scene === name) return;
+    scene = name;
+    step = 0;
+    stopMusic();
+    if (enabled) startMusic();
+  }
+
+  function sfxCorrect() {
+    if (!enabled || !ctx) return;
+    const t = ctx.currentTime;
+    playTone(660, 0.12, 0.25, "triangle", t);
+    playTone(880, 0.14, 0.25, "triangle", t + 0.10);
+    playTone(1320, 0.20, 0.22, "triangle", t + 0.20);
+  }
+  function sfxWrong() {
+    if (!enabled || !ctx) return;
+    const t = ctx.currentTime;
+    playTone(220, 0.18, 0.25, "sawtooth", t);
+    playTone(160, 0.28, 0.25, "sawtooth", t + 0.14);
+  }
+  function sfxSkip() {
+    if (!enabled || !ctx) return;
+    const t = ctx.currentTime;
+    playTone(440, 0.10, 0.2, "sine", t);
+    playTone(330, 0.14, 0.2, "sine", t + 0.09);
+  }
+  function sfxClick() {
+    if (!enabled || !ctx) return;
+    playTone(880, 0.06, 0.18, "square", ctx.currentTime);
+  }
+  function sfxWin() {
+    if (!enabled || !ctx) return;
+    const t = ctx.currentTime;
+    const notes = [523, 659, 784, 1047, 784, 1047, 1319];
+    notes.forEach((f, i) => playTone(f, 0.22, 0.24, "triangle", t + i * 0.14));
+  }
+  function sfxLose() {
+    if (!enabled || !ctx) return;
+    const t = ctx.currentTime;
+    const notes = [392, 349, 294, 220];
+    notes.forEach((f, i) => playTone(f, 0.28, 0.24, "sine", t + i * 0.16));
+  }
+
+  return {
+    setEnabled, setScene, sfxCorrect, sfxWrong, sfxSkip, sfxClick, sfxWin, sfxLose,
+    isEnabled: () => enabled
+  };
+})();
+
+/* ================= ДАННЫЕ ================= */
+const MAX_SKIPS = 3;
+
+const LEVELS = {
+  easy: [
+    "Россия","США","Германия","Франция","Италия","Испания","Китай","Япония","Великобритания","Канада",
+    "Бразилия","Индия","Украина","Польша","Швеция","Норвегия","Финляндия","Турция","Австралия","Египет",
+    "Греция","Мексика","Казахстан","Беларусь","Чехия","Швейцария","Нидерланды","Бельгия","Австрия","Португалия"
+  ],
+  medium: [
+    "Аргентина","Шотландия","Ирландия","Дания","Венгрия","Румыния","Болгария","Сербия","Хорватия","Словакия",
+    "Южная Корея","Индонезия","Таиланд","Вьетнам","Малайзия","Филиппины","Пакистан","Иран","Ирак","Израиль",
+    "Марокко","Алжир","ЮАР","Нигерия","Кения","Колумбия","Чили","Перу","Куба","Уругвай"
+  ],
+  hard: [
+    "Мальта","Исландия","Люксембург","Эстония","Латвия","Литва","Словения","Босния и Герцеговина","Албания","Северная Македония",
+    "Черногория","Молдавия","Грузия","Армения","Азербайджан","Узбекистан","Кыргызстан","Таджикистан","Монголия","Непал",
+    "Шри-Ланка","Бангладеш","Мьянма","Камбоджа","Лаос","Бутан","Бруней","Сейшелы","Маврикий","Фиджи"
+  ]
+};
+
+const FLAG_CODE = {
+  "Россия":"ru","США":"us","Германия":"de","Франция":"fr","Италия":"it","Испания":"es","Китай":"cn","Япония":"jp",
+  "Великобритания":"gb","Канада":"ca","Бразилия":"br","Индия":"in","Украина":"ua","Польша":"pl","Швеция":"se",
+  "Норвегия":"no","Финляндия":"fi","Турция":"tr","Австралия":"au","Египет":"eg","Греция":"gr","Мексика":"mx",
+  "Казахстан":"kz","Беларусь":"by","Чехия":"cz","Швейцария":"ch","Нидерланды":"nl","Бельгия":"be","Австрия":"at",
+  "Португалия":"pt","Аргентина":"ar","Шотландия":"gb-sct","Ирландия":"ie","Дания":"dk","Венгрия":"hu","Румыния":"ro",
+  "Болгария":"bg","Сербия":"rs","Хорватия":"hr","Словакия":"sk","Южная Корея":"kr","Индонезия":"id","Таиланд":"th",
+  "Вьетнам":"vn","Малайзия":"my","Филиппины":"ph","Пакистан":"pk","Иран":"ir","Ирак":"iq","Израиль":"il","Марокко":"ma",
+  "Алжир":"dz","ЮАР":"za","Нигерия":"ng","Кения":"ke","Колумбия":"co","Чили":"cl","Перу":"pe","Куба":"cu","Уругвай":"uy",
+  "Мальта":"mt","Исландия":"is","Люксембург":"lu","Эстония":"ee","Латвия":"lv","Литва":"lt","Словения":"si",
+  "Босния и Герцеговина":"ba","Албания":"al","Северная Македония":"mk","Черногория":"me","Молдавия":"md","Грузия":"ge",
+  "Армения":"am","Азербайджан":"az","Узбекистан":"uz","Кыргызстан":"kg","Таджикистан":"tj","Монголия":"mn","Непал":"np",
+  "Шри-Ланка":"lk","Бангладеш":"bd","Мьянма":"mm","Камбоджа":"kh","Лаос":"la","Бутан":"bt","Бруней":"bn","Сейшелы":"sc",
+  "Маврикий":"mu","Фиджи":"fj"
+};
+
+const ALIASES = {
+  "Великобритания":[
+    "великобритания","англия","британия","великобритания (соединенное королевство)",
+    "соединенное королевство","соединённое королевство","uk","the uk","britain",
+    "united kingdom","u.k.","великобритания и северная ирландия"
+  ],
+  "США":[
+    "сша","америка","американские штаты","usa","us","u.s.a.","u.s.","united states",
+    "соединенные штаты","соединённые штаты","соединенные штаты америки","соединённые штаты америки",
+    "штаты"
+  ],
+  "Южная Корея":["южная корея","республика корея","south korea","korea","корея республика"],
+  "Северная Македония":["северная македония","македония","north macedonia"],
+  "Босния и Герцеговина":["босния и герцеговина","босния","герцеговина","bosnia","bosnia and herzegovina"],
+  "Чехия":["чехия","чешская республика","czechia","czech republic"],
+  "Нидерланды":["нидерланды","голландия","holland","netherlands"],
+  "Молдавия":["молдавия","молдова","moldova"],
+  "Кыргызстан":["кыргызстан","киргизия","киргизстан","kyrgyzstan"],
+  "Беларусь":["беларусь","белоруссия","belarus"],
+  "Шотландия":["шотландия","scotland"],
+  "Сейшелы":["сейшелы","сейшельские острова","seychelles"],
+  "Мьянма":["мьянма","бирма","burma","myanmar"],
+  "Таиланд":["таиланд","сиам","thailand"],
+  "Иран":["иран","персия","исламская республика иран","iran","persia"],
+  "Ирак":["ирак","iraq"],
+  "Израиль":["израиль","israel"],
+  "Уругвай":["уругвай","uruguay"],
+  "Казахстан":["казахстан","kazakhstan"],
+  "ЮАР":["юар","южно-африканская республика","южная африка","южно африканская республика","south africa"],
+  "Россия":["россия","российская федерация","russia","russian federation","рф"],
+  "Германия":["германия","germany","deutschland"],
+  "Франция":["франция","france"],
+  "Италия":["италия","italy"],
+  "Испания":["испания","spain"],
+  "Китай":["китай","china","кнр"],
+  "Япония":["япония","japan"],
+  "Канада":["канада","canada"],
+  "Бразилия":["бразилия","brazil"],
+  "Индия":["индия","india"],
+  "Украина":["украина","ukraine"],
+  "Польша":["польша","poland"],
+  "Швеция":["швеция","sweden"],
+  "Норвегия":["норвегия","norway"],
+  "Финляндия":["финляндия","finland"],
+  "Турция":["турция","turkey","türkiye"],
+  "Австралия":["австралия","australia"],
+  "Египет":["египет","egypt"],
+  "Греция":["греция","greece"],
+  "Мексика":["мексика","mexico"],
+  "Швейцария":["швейцария","switzerland"],
+  "Бельгия":["бельгия","belgium"],
+  "Австрия":["австрия","austria"],
+  "Португалия":["португалия","portugal"],
+  "Аргентина":["аргентина","argentina"],
+  "Ирландия":["ирландия","ireland"],
+  "Дания":["дания","denmark"],
+  "Венгрия":["венгрия","hungary"],
+  "Румыния":["румыния","romania"],
+  "Болгария":["болгария","bulgaria"],
+  "Сербия":["сербия","serbia"],
+  "Хорватия":["хорватия","croatia"],
+  "Словакия":["словакия","slovakia"],
+  "Индонезия":["индонезия","indonesia"],
+  "Вьетнам":["вьетнам","vietnam"],
+  "Малайзия":["малайзия","malaysia"],
+  "Филиппины":["филиппины","philippines"],
+  "Пакистан":["пакистан","pakistan"],
+  "Марокко":["марокко","morocco"],
+  "Алжир":["алжир","algeria"],
+  "Нигерия":["нигерия","nigeria"],
+  "Кения":["кения","kenya"],
+  "Колумбия":["колумбия","colombia"],
+  "Чили":["чили","chile"],
+  "Перу":["перу","peru"],
+  "Куба":["куба","cuba"],
+  "Мальта":["мальта","malta"],
+  "Исландия":["исландия","iceland"],
+  "Люксембург":["люксембург","luxembourg"],
+  "Эстония":["эстония","estonia"],
+  "Латвия":["латвия","latvia"],
+  "Литва":["литва","lithuania"],
+  "Словения":["словения","slovenia"],
+  "Албания":["албания","albania"],
+  "Черногория":["черногория","montenegro"],
+  "Грузия":["грузия","georgia"],
+  "Армения":["армения","armenia"],
+  "Азербайджан":["азербайджан","azerbaijan"],
+  "Узбекистан":["узбекистан","uzbekistan"],
+  "Таджикистан":["таджикистан","tajikistan"],
+  "Монголия":["монголия","mongolia"],
+  "Непал":["непал","nepal"],
+  "Шри-Ланка":["шри-ланка","шри ланка","sri lanka"],
+  "Бангладеш":["бангладеш","bangladesh"],
+  "Камбоджа":["камбоджа","камбоджия","cambodia"],
+  "Лаос":["лаос","laos"],
+  "Бутан":["бутан","bhutan"],
+  "Бруней":["бруней","brunei"],
+  "Маврикий":["маврикий","mauritius"],
+  "Фиджи":["фиджи","fiji"]
+};
+
+/* ================= СТОЛИЦЫ ================= */
+/* страна -> [столица, подсказка]
+   Ключ — название страны так, как оно в LEVELS. */
+const CAPITALS = {
+  "Россия": ["Москва", "Крупнейший город страны, на реке Москва"],
+  "США": ["Вашингтон", "Город назван в честь первого президента"],
+  "Германия": ["Берлин", "Город с Бранденбургскими воротами"],
+  "Франция": ["Париж", "Город Эйфелевой башни"],
+  "Италия": ["Рим", "Город семи холмов и Колизея"],
+  "Испания": ["Мадрид", "Самый высокий город Европы по расположению"],
+  "Китай": ["Пекин", "Город Запретного города"],
+  "Япония": ["Токио", "Крупнейшая агломерация мира"],
+  "Великобритания": ["Лондон", "Город Биг-Бена"],
+  "Канада": ["Оттава", "Не Торонто и не Монреаль"],
+  "Бразилия": ["Бразилиа", "Город построен в 1960 году"],
+  "Индия": ["Нью-Дели", "Город рядом с Дели"],
+  "Украина": ["Киев", "Город на Днепре"],
+  "Польша": ["Варшава", "Город на Висле"],
+  "Швеция": ["Стокгольм", "Город на 14 островах"],
+  "Норвегия": ["Осло", "Город у фьорда"],
+  "Финляндия": ["Хельсинки", "Город на берегу Балтики"],
+  "Турция": ["Анкара", "Не Стамбул, а…"],
+  "Австралия": ["Канберра", "Город построен между Сиднеем и Мельбурном"],
+  "Египет": ["Каир", "Крупнейший город Африки"],
+  "Греция": ["Афины", "Город Акрополя"],
+  "Мексика": ["Мехико", "Город на месте Теночтитлана"],
+  "Казахстан": ["Астана", "Город сменил имя в 2019 году"],
+  "Беларусь": ["Минск", "Город-герой на Свислочи"],
+  "Чехия": ["Прага", "Город на Влтаве, «Злата Прага»"],
+  "Швейцария": ["Берн", "Город-медведь, не Цюрих"],
+  "Нидерланды": ["Амстердам", "Город каналов и велосипедов"],
+  "Бельгия": ["Брюссель", "Город-«столица» ЕС"],
+  "Австрия": ["Вена", "Город Штрауса"],
+  "Португалия": ["Лиссабон", "Город на реке Тежу"],
+  "Аргентина": ["Буэнос-Айрес", "«Хороший воздух»"],
+  "Шотландия": ["Эдинбург", "Город на скале, не Глазго"],
+  "Ирландия": ["Дублин", "Город у реки Лиффи"],
+  "Дания": ["Копенгаген", "Город с Русалочкой"],
+  "Венгрия": ["Будапешт", "Город на Дунае из двух частей"],
+  "Румыния": ["Бухарест", "Город с Дворцом парламента"],
+  "Болгария": ["София", "Город у горы Витоша"],
+  "Сербия": ["Белград", "«Белый город» на Саве и Дунае"],
+  "Хорватия": ["Загреб", "Город на реке Сава"],
+  "Словакия": ["Братислава", "Город на Дунае, на границе с Австрией"],
+  "Южная Корея": ["Сеул", "Город на реке Хан"],
+  "Индонезия": ["Джакарта", "Город на острове Ява"],
+  "Таиланд": ["Бангкок", "Столица с очень длинным официальным именем"],
+  "Вьетнам": ["Ханой", "«Город по ту сторону реки»"],
+  "Малайзия": ["Куала-Лумпур", "Город башен-близнецов"],
+  "Филиппины": ["Манила", "Город на острове Лусон"],
+  "Пакистан": ["Исламабад", "Город-новостройка 1960-х"],
+  "Иран": ["Тегеран", "Город у подножия Эльбурса"],
+  "Ирак": ["Багдад", "Город «Тысячи и одной ночи»"],
+  "Израиль": ["Иерусалим", "Город Старого города"],
+  "Марокко": ["Рабат", "Не Касабланка и не Марракеш"],
+  "Алжир": ["Алжир", "Столица одноимённа стране"],
+  "ЮАР": ["Претория", "Одна из трёх столиц страны"],
+  "Нигерия": ["Абуджа", "Город стал столицей в 1991 году"],
+  "Кения": ["Найроби", "Город в национальном парке"],
+  "Колумбия": ["Богота", "Город на высоте 2600 м"],
+  "Чили": ["Сантьяго", "Город у Анд"],
+  "Перу": ["Лима", "Город-пустыня у океана"],
+  "Куба": ["Гавана", "Город с Малекона"],
+  "Уругвай": ["Монтевидео", "Город «вижу гору»"],
+  "Мальта": ["Валлетта", "Самая маленькая столица ЕС"],
+  "Исландия": ["Рейкьявик", "«Дымная бухта»"],
+  "Люксембург": ["Люксембург", "Столица одноимённа стране"],
+  "Эстония": ["Таллин", "Город Старого города под Юрьевой горой"],
+  "Латвия": ["Рига", "Город с Домом Черноголовых"],
+  "Литва": ["Вильнюс", "Город на реке Нерис"],
+  "Словения": ["Любляна", "Город на реке Люблянице"],
+  "Босния и Герцеговина": ["Сараево", "Город, где началась Первая мировая"],
+  "Албания": ["Тирана", "Город в долине у Дайти"],
+  "Северная Македония": ["Скопье", "Город на реке Вардар"],
+  "Черногория": ["Подгорица", "Не Цетине и не Будва"],
+  "Молдавия": ["Кишинёв", "Город на реке Бык"],
+  "Грузия": ["Тбилиси", "Город с серными банями"],
+  "Армения": ["Ереван", "«Розовый город»"],
+  "Азербайджан": ["Баку", "Город на берегу Каспия"],
+  "Узбекистан": ["Ташкент", "«Каменный город»"],
+  "Кыргызстан": ["Бишкек", "Город у подножия Алатау"],
+  "Таджикистан": ["Душанбе", "«Понедельник» по-таджикски"],
+  "Монголия": ["Улан-Батор", "«Красный богатырь»"],
+  "Непал": ["Катманду", "Город в долине в Гималаях"],
+  "Шри-Ланка": ["Коломбо", "Коммерческая столица острова"],
+  "Бангладеш": ["Дакка", "Город-миллионник на реке Буриганга"],
+  "Мьянма": ["Нейпьидо", "Столица перенесена в 2005 году"],
+  "Камбоджа": ["Пномпень", "Город на реке Меконг"],
+  "Лаос": ["Вьентьян", "Город на Меконге"],
+  "Бутан": ["Тхимпху", "Столица страны с индексом счастья"],
+  "Бруней": ["Бандар-Сери-Бегаван", "Город на реке Бруней"],
+  "Сейшелы": ["Виктория", "Единственный порт страны"],
+  "Маврикий": ["Порт-Луи", "Город на берегу Индийского океана"],
+  "Фиджи": ["Сува", "Город на острове Вити-Леву"]
+};
+
+/* Синонимы столиц (латиница и варианты написания) */
+const CAPITAL_ALIASES = {
+  "Москва":["москва","moscow"],
+  "Вашингтон":["вашингтон","вашингтон ди си","washington","washington dc","washington d c"],
+  "Берлин":["берлин","berlin"],
+  "Париж":["париж","paris"],
+  "Рим":["рим","rome","roma"],
+  "Мадрид":["мадрид","madrid"],
+  "Пекин":["пекин","beijing","peking"],
+  "Токио":["токио","tokyo"],
+  "Лондон":["лондон","london"],
+  "Оттава":["оттава","ottawa"],
+  "Бразилиа":["бразилиа","бразилия столица","brasilia","brasília"],
+  "Нью-Дели":["нью дель","нью дели","нью-дель","new delhi","дели"],
+  "Киев":["киев","київ","kiev","kyiv"],
+  "Варшава":["варшава","warsaw","warszawa"],
+  "Стокгольм":["стокгольм","stockholm"],
+  "Осло":["осло","oslo"],
+  "Хельсинки":["хельсинки","helsinki"],
+  "Анкара":["анкара","ankara"],
+  "Канберра":["канберра","canberra"],
+  "Каир":["каир","cairo"],
+  "Афины":["афины","athens"],
+  "Мехико":["мехико","mexico city","mexico"],
+  "Астана":["астана","нур султан","нурсултан","астан","astana","nur sultan"],
+  "Минск":["минск","minsk"],
+  "Прага":["прага","prague","praha"],
+  "Берн":["берн","bern","berne"],
+  "Амстердам":["амстердам","amsterdam"],
+  "Брюссель":["брюссель","brussels","bruxelles"],
+  "Вена":["вена","vienna","wien"],
+  "Лиссабон":["лиссабон","lisbon","lisboa"],
+  "Буэнос-Айрес":["буэнос айрес","buenos aires"],
+  "Эдинбург":["эдинбург","edinburgh"],
+  "Дублин":["дублин","dublin"],
+  "Копенгаген":["копенгаген","copenhagen","københavn"],
+  "Будапешт":["будапешт","budapest"],
+  "Бухарест":["бухарест","bucharest","bucuresti"],
+  "София":["софия","sofia"],
+  "Белград":["белград","belgrade","beograd"],
+  "Загреб":["загреб","zagreb"],
+  "Братислава":["братислава","bratislava"],
+  "Сеул":["сеул","seoul"],
+  "Джакарта":["джакарта","jakarta"],
+  "Бангкок":["бангкок","bangkok"],
+  "Ханой":["ханой","hanoi"],
+  "Куала-Лумпур":["куала лумпур","kuala lumpur"],
+  "Манила":["манила","manila"],
+  "Исламабад":["исламабад","islamabad"],
+  "Тегеран":["тегеран","tehran","teheran"],
+  "Багдад":["багдад","baghdad"],
+  "Иерусалим":["иерусалим","jerusalem"],
+  "Рабат":["рабат","rabat"],
+  "Алжир":["алжир","algiers","alger"],
+  "Претория":["претория","pretoria"],
+  "Абуджа":["абуджа","abuja"],
+  "Найроби":["найроби","nairobi"],
+  "Богота":["богота","bogota","bogotá"],
+  "Сантьяго":["сантьяго","santiago"],
+  "Лима":["лима","lima"],
+  "Гавана":["гавана","havana","la habana"],
+  "Монтевидео":["монтевидео","montevideo"],
+  "Валлетта":["валлетта","valletta"],
+  "Рейкьявик":["рейкьявик","reykjavik","reykjavík"],
+  "Люксембург":["люксембург","luxembourg","luxemburg"],
+  "Таллин":["таллин","таллинн","tallinn"],
+  "Рига":["рига","riga"],
+  "Вильнюс":["вильнюс","vilnius"],
+  "Любляна":["любляна","ljubljana"],
+  "Сараево":["сараево","sarajevo"],
+  "Тирана":["тирана","tirana"],
+  "Скопье":["скопье","skopje"],
+  "Подгорица":["подгорица","podgorica"],
+  "Кишинёв":["кишинев","кишинёв","chisinau","kishinev"],
+  "Тбилиси":["тбилиси","tbilisi"],
+  "Ереван":["ереван","yerevan"],
+  "Баку":["баку","baku"],
+  "Ташкент":["ташкент","tashkent"],
+  "Бишкек":["бишкек","bishkek"],
+  "Душанбе":["душанбе","dushanbe"],
+  "Улан-Батор":["улан батор","ulaanbaatar","ulan bator"],
+  "Катманду":["катманду","kathmandu"],
+  "Коломбо":["коломбо","colombo"],
+  "Дакка":["дакка","dhaka","dacca"],
+  "Нейпьидо":["нейпьидо","naypyidaw","nay pyi taw"],
+  "Пномпень":["пномпень","phnom penh"],
+  "Вьентьян":["вьентьян","vientiane"],
+  "Тхимпху":["тхимпху","thimphu"],
+  "Бандар-Сери-Бегаван":["бандар сери бегаван","bandar seri begawan"],
+  "Виктория":["виктория","victoria"],
+  "Порт-Луи":["порт луи","port louis"],
+  "Сува":["сува","suva"]
+};
+
+/* ================= КОНТУРЫ СТРАН (рисуются кодом, без сети) =================
+   Каждая страна — набор фигур в условных координатах 0..100.
+   Тип "poly" — многоугольник, "circle" — круг/эллипс, "rect" — прямоугольник. */
+const CONTOURS_LOW = {
+  "Франция": [
+    { t:"poly", p:[[10,10],[62,6],[70,18],[60,32],[66,44],[74,58],[62,70],[44,74],[32,88],[20,70],[24,52],[12,40],[18,24]] },
+    { t:"poly", p:[[76,74],[86,76],[84,84],[76,82]] } // Корсика
+  ],
+  "Италия": [
+    { t:"poly", p:[[38,6],[58,8],[56,20],[48,26],[62,38],[70,44],[74,56],[62,68],[50,84],[42,92],[36,78],[42,60],[34,44],[28,30],[34,18]] },
+    { t:"poly", p:[[14,74],[26,82],[12,88]] } // Сицилия
+  ],
+  "Испания": [
+    { t:"poly", p:[[8,16],[16,8],[42,8],[66,16],[78,26],[74,42],[62,52],[42,48],[26,42],[12,34]] }
+  ],
+  "Португалия": [
+    { t:"poly", p:[[10,14],[26,18],[28,40],[24,68],[12,74],[6,52],[8,32]] }
+  ],
+  "Германия": [
+    { t:"poly", p:[[14,10],[54,6],[62,18],[70,34],[66,52],[58,66],[44,78],[26,72],[18,56],[10,38],[16,22]] }
+  ],
+  "Польша": [
+    { t:"poly", p:[[10,22],[42,14],[76,16],[86,30],[78,48],[62,62],[40,66],[16,58],[8,40]] }
+  ],
+  "Украина": [
+    { t:"poly", p:[[8,14],[38,20],[64,14],[86,22],[88,44],[72,56],[62,78],[42,86],[20,70],[10,50],[16,32]] },
+    { t:"poly", p:[[-6,-4],[10,4],[4,16],[0,8]] }
+  ],
+  "Россия": [
+    { t:"poly", p:[[2,30],[18,26],[34,34],[52,30],[70,38],[88,34],[98,44],[96,58],[78,62],[64,74],[52,86],[40,74],[30,80],[18,66],[8,58],[4,44]] }
+  ],
+  "Бразилия": [
+    { t:"poly", p:[[2,46],[16,32],[34,26],[56,28],[76,30],[88,38],[84,52],[66,62],[48,72],[34,86],[22,74],[10,82],[4,64]] }
+  ],
+  "Индия": [
+    { t:"poly", p:[[14,20],[34,16],[58,18],[78,26],[72,42],[62,58],[48,74],[36,90],[28,72],[22,54],[12,44],[6,32]] }
+  ],
+  "Китай": [
+    { t:"poly", p:[[2,26],[18,14],[36,20],[56,10],[76,20],[92,26],[98,42],[84,50],[74,64],[58,72],[42,70],[26,62],[14,52],[6,40]] }
+  ],
+  "Австралия": [
+    { t:"poly", p:[[8,56],[18,44],[36,46],[42,30],[58,34],[64,22],[78,26],[86,40],[80,52],[68,60],[62,76],[48,84],[32,82],[20,78],[12,68]] },
+    { t:"poly", p:[[52,92],[62,94],[58,98]] }
+  ],
+  "Норвегия": [
+    { t:"poly", p:[[10,16],[26,10],[34,22],[26,36],[28,54],[22,72],[30,88],[16,82],[8,62],[14,44],[8,30]] }
+  ],
+  "Швеция": [
+    { t:"poly", p:[[34,14],[50,10],[58,24],[54,42],[56,60],[48,78],[34,84],[28,70],[32,52],[26,36],[30,24]] }
+  ],
+  "Финляндия": [
+    { t:"poly", p:[[56,10],[72,8],[78,22],[74,40],[80,56],[72,74],[58,80],[50,66],[54,48],[48,32],[52,20]] }
+  ],
+  "Турция": [
+    { t:"poly", p:[[4,26],[22,20],[44,22],[64,18],[84,24],[92,36],[80,44],[62,48],[42,44],[24,46],[10,40]] }
+  ],
+  "Казахстан": [
+    { t:"poly", p:[[10,20],[34,12],[60,18],[84,30],[90,48],[72,60],[52,70],[34,80],[20,72],[12,56],[6,38]] }
+  ],
+  "Япония": [
+    { t:"poly", p:[[30,14],[42,10],[46,22],[40,34],[46,44],[40,58],[32,72],[26,62],[32,48],[26,34],[24,22]] },
+    { t:"poly", p:[[14,64],[24,70],[16,82],[14,74]] },
+    { t:"poly", p:[[52,74],[62,76],[58,84],[50,80]] }
+  ],
+  "Великобритания": [
+    { t:"poly", p:[[36,8],[48,10],[50,22],[44,30],[50,42],[54,52],[46,64],[40,78],[28,84],[22,74],[30,62],[26,50],[30,40],[24,28],[30,18]] },
+    { t:"poly", p:[[18,48],[26,46],[24,56],[16,54]] }
+  ],
+  "Египет": [
+    { t:"poly", p:[[22,14],[48,10],[72,14],[70,26],[58,30],[52,46],[38,52],[24,42],[16,28]] }
+  ],
+  "Мексика": [
+    { t:"poly", p:[[2,34],[16,28],[30,32],[40,26],[48,34],[42,42],[32,48],[26,60],[38,68],[52,64],[60,72],[46,82],[30,84],[20,74],[10,68],[12,54],[6,44]] },
+    { t:"poly", p:[[56,28],[66,30],[62,38],[56,34]] }
+  ],
+  "Канада": [
+    { t:"poly", p:[[2,40],[16,28],[36,20],[56,16],[76,20],[92,28],[96,44],[86,54],[74,50],[66,60],[54,56],[44,64],[34,58],[24,64],[14,56],[6,50]] }
+  ],
+  "США": [
+    { t:"poly", p:[[2,26],[16,18],[34,20],[48,16],[64,22],[80,26],[92,38],[86,52],[72,58],[58,60],[50,52],[44,66],[32,72],[22,64],[16,50],[10,38]] }
+  ]
+};
+
+const CONTOURS_HIGH = {
+  "Аргентина": [
+    { t:"poly", p:[[38,6],[50,10],[54,22],[50,34],[54,48],[60,60],[62,74],[54,88],[44,94],[38,84],[42,70],[36,58],[34,44],[30,30],[32,16]] }
+  ],
+  "Чили": [
+    { t:"poly", p:[[40,6],[48,12],[44,24],[42,38],[44,52],[42,66],[40,80],[34,92],[30,82],[34,68],[34,52],[30,36],[34,22]] }
+  ],
+  "Перу": [
+    { t:"poly", p:[[14,30],[30,18],[52,20],[66,28],[62,44],[52,54],[44,68],[34,74],[22,64],[16,50]] }
+  ],
+  "Колумбия": [
+    { t:"poly", p:[[14,36],[24,20],[40,14],[56,20],[54,34],[64,44],[56,54],[40,56],[26,50],[16,46]] }
+  ],
+  "Алжир": [
+    { t:"poly", p:[[22,18],[48,10],[74,16],[80,34],[70,54],[56,68],[40,66],[24,54],[14,38],[16,26]] }
+  ],
+  "Марокко": [
+    { t:"poly", p:[[14,30],[32,18],[54,14],[72,22],[68,40],[58,52],[46,62],[30,58],[16,46]] }
+  ],
+  "ЮАР": [
+    { t:"poly", p:[[30,20],[56,14],[80,22],[88,42],[78,60],[60,72],[42,66],[28,56],[22,40]] }
+  ],
+  "Нигерия": [
+    { t:"poly", p:[[22,26],[44,20],[62,26],[66,48],[56,68],[36,72],[22,60],[18,44]] }
+  ],
+  "Кения": [
+    { t:"poly", p:[[24,30],[42,18],[64,22],[76,36],[70,54],[54,64],[34,60],[20,48]] }
+  ],
+  "Индонезия": [
+    { t:"poly", p:[[22,20],[36,16],[42,26],[34,34],[22,28]] },
+    { t:"poly", p:[[14,28],[28,36],[22,44],[12,36]] },
+    { t:"poly", p:[[24,42],[38,48],[28,56],[18,48]] },
+    { t:"poly", p:[[40,56],[54,58],[50,68],[38,64]] },
+    { t:"poly", p:[[22,64],[34,72],[24,80],[16,70]] }
+  ],
+  "Малайзия": [
+    { t:"poly", p:[[20,44],[32,38],[44,42],[56,38],[62,48],[62,62],[54,58],[42,64],[32,60],[24,54]] },
+    { t:"poly", p:[[58,14],[72,20],[70,34],[58,30]] }
+  ],
+  "Новая Зеландия": [
+    { t:"poly", p:[[42,18],[52,22],[58,36],[52,50],[44,60],[38,46],[40,32]] },
+    { t:"poly", p:[[46,66],[58,68],[60,84],[48,86],[42,76]] }
+  ],
+  "Исландия": [
+    { t:"poly", p:[[16,34],[30,24],[48,26],[62,36],[58,50],[44,58],[28,54],[16,46]] }
+  ],
+  "Вьетнам": [
+    { t:"poly", p:[[50,8],[58,18],[54,30],[44,38],[36,48],[34,62],[26,64],[30,54],[38,44],[44,32],[46,20]] }
+  ],
+  "Таиланд": [
+    { t:"poly", p:[[30,20],[44,18],[54,26],[54,40],[62,50],[56,58],[48,48],[46,68],[38,64],[36,48],[28,36]] }
+  ],
+  "Иран": [
+    { t:"poly", p:[[10,34],[26,20],[48,16],[72,20],[88,30],[84,44],[68,46],[62,56],[48,58],[32,52],[18,44]] }
+  ],
+  "Ирак": [
+    { t:"poly", p:[[28,24],[48,20],[64,26],[66,42],[58,58],[44,64],[32,54],[26,40]] }
+  ],
+  "Израиль": [
+    { t:"poly", p:[[38,16],[48,14],[50,30],[48,48],[54,64],[42,70],[34,60],[36,40]] }
+  ],
+  "Греция": [
+    { t:"poly", p:[[36,10],[46,14],[44,26],[52,30],[56,40],[50,46],[40,44],[46,56],[44,70],[38,80],[32,68],[36,54],[32,40],[28,26]] },
+    { t:"poly", p:[[10,70],[20,76],[14,86]] }
+  ],
+  "Ирландия": [
+    { t:"poly", p:[[22,34],[30,22],[42,26],[42,42],[36,56],[26,58],[22,48]] }
+  ],
+  "Дания": [
+    { t:"poly", p:[[30,34],[40,26],[48,36],[46,54],[36,56],[32,46]] },
+    { t:"poly", p:[[54,30],[64,32],[60,42],[52,38]] }
+  ],
+  "Швейцария": [
+    { t:"poly", p:[[24,50],[30,36],[42,30],[46,42],[40,56],[30,60]] }
+  ],
+  "Бельгия": [
+    { t:"poly", p:[[16,40],[30,32],[46,36],[48,50],[40,62],[24,62],[16,52]] }
+  ],
+  "Австрия": [
+    { t:"poly", p:[[10,46],[28,38],[44,42],[50,48],[36,60],[38,52],[28,54],[16,64],[22,56]] }
+  ],
+  "Венгрия": [
+    { t:"poly", p:[[20,40],[36,32],[58,34],[66,44],[58,56],[38,58],[22,52]] }
+  ],
+  "Монголия": [
+    { t:"poly", p:[[14,36],[28,28],[46,30],[60,26],[72,32],[76,48],[60,58],[58,68],[50,78],[44,70],[42,56],[26,52],[16,46]] }
+  ],
+  "Япония": [
+    { t:"poly", p:[[30,14],[42,10],[46,22],[40,34],[46,44],[40,58],[32,72],[26,62],[32,48],[26,34],[24,22]] },
+    { t:"poly", p:[[14,64],[24,70],[16,82],[14,74]] }
+  ],
+  "Грузия": [
+    { t:"poly", p:[[28,36],[36,26],[50,26],[60,32],[66,44],[62,58],[50,62],[50,68],[42,64],[38,56],[34,66],[28,56],[22,46]] }
+  ],
+  "Филиппины": [
+    { t:"poly", p:[[40,22],[48,26],[44,36],[40,32]] },
+    { t:"poly", p:[[38,38],[50,44],[52,54],[46,62],[36,60],[34,50],[34,42]] },
+    { t:"poly", p:[[38,66],[48,68],[46,78],[38,74]] }
+  ],
+  "Куба": [
+    { t:"poly", p:[[10,34],[24,28],[44,26],[66,24],[80,28],[72,38],[58,40],[58,48],[44,52],[36,50],[24,52],[18,46],[12,42]] }
+  ],
+  "Уругвай": [
+    { t:"poly", p:[[26,44],[34,32],[50,28],[58,38],[52,54],[40,60],[32,56]] }
+  ],
+  "Мальта": [
+    { t:"poly", p:[[36,48],[44,42],[46,52],[42,62],[36,58]] }
+  ],
+  "Люксембург": [
+    { t:"poly", p:[[30,54],[28,40],[40,36],[46,46],[42,62],[32,60]] }
+  ],
+  "Эстония": [
+    { t:"poly", p:[[26,30],[40,26],[46,34],[40,44],[28,40]] }
+  ],
+  "Латвия": [
+    { t:"poly", p:[[22,30],[38,26],[54,30],[54,46],[42,56],[28,54],[20,44]] }
+  ],
+  "Литва": [
+    { t:"poly", p:[[26,26],[46,22],[56,32],[50,44],[44,48],[38,44],[34,54],[28,50],[22,40]] }
+  ],
+  "Словения": [
+    { t:"poly", p:[[28,46],[36,38],[46,40],[48,52],[40,62],[30,58]] }
+  ],
+  "Хорватия": [
+    { t:"poly", p:[[34,36],[46,28],[54,26],[56,32],[48,38],[62,48],[68,56],[62,58],[56,68],[54,78],[55,88],[51,88],[49,78],[46,66],[40,62],[34,50]] }
+  ],
+  "Сербия": [
+    { t:"poly", p:[[40,34],[52,30],[60,34],[58,48],[54,58],[46,58],[44,70],[40,70],[38,60],[30,58],[28,48],[30,40]] }
+  ],
+  "Болгария": [
+    { t:"poly", p:[[34,34],[46,28],[56,40],[58,70],[52,76],[48,68],[46,68],[38,52]] }
+  ],
+  "Румыния": [
+    { t:"poly", p:[[34,34],[46,28],[56,32],[60,38],[64,48],[70,48],[80,52],[78,58],[64,66],[54,68],[48,66],[40,66],[44,54],[38,48],[32,40]] }
+  ],
+  "Словакия": [
+    { t:"poly", p:[[28,52],[42,42],[58,40],[62,46],[38,58],[30,62],[24,58]] }
+  ],
+  "Беларусь": [
+    { t:"poly", p:[[32,34],[46,30],[54,40],[56,46],[50,52],[48,54],[54,60],[42,68],[36,58],[32,52],[20,50],[18,44]] }
+  ],
+  "Молдавия": [
+    { t:"poly", p:[[46,48],[50,42],[52,46],[51,56],[48,66],[44,64],[42,56]] }
+  ],
+  "Узбекистан": [
+    { t:"poly", p:[[34,46],[46,34],[60,36],[64,44],[58,58],[58,62],[46,62],[42,64],[30,56],[42,58]] }
+  ],
+  "Казахстан": [
+    { t:"poly", p:[[10,20],[34,12],[60,18],[84,30],[90,48],[72,60],[52,70],[34,80],[20,72],[12,56],[6,38]] }
+  ],
+  "Украина": [
+    { t:"poly", p:[[8,14],[38,20],[64,14],[86,22],[88,44],[72,56],[62,78],[42,86],[20,70],[10,50],[16,32]] }
+  ],
+  "Турция": [
+    { t:"poly", p:[[4,26],[22,20],[44,22],[64,18],[84,24],[92,36],[80,44],[62,48],[42,44],[24,46],[10,40]] },
+    { t:"poly", p:[[48,52],[58,54],[54,62],[46,58]] }
+  ]
+};
+
+/* ================= СОСТОЯНИЕ ================= */
+const state = {
+  level: null,
+  queue: [],
+  index: 0,
+  score: 0,
+  skipsLeft: MAX_SKIPS,
+  answered: false,
+  timer: null
+};
+
+const cstate = {
+  level: null,
+  queue: [],
+  index: 0,
+  score: 0,
+  skipsLeft: MAX_SKIPS,
+  answered: false,
+  timer: null
+};
+
+const kstate = {
+  level: null,
+  queue: [],
+  index: 0,
+  score: 0,
+  skipsLeft: MAX_SKIPS,
+  answered: false,
+  timer: null,
+  hintUsed: 0
+};
+
+const sstate = {
+  level: null,
+  queue: [],
+  index: 0,
+  score: 0,
+  skipsLeft: MAX_SKIPS,
+  answered: false,
+  timer: null,
+  scrambled: "",
+  hintUsed: 0,
+  revealed: [],
+  maxReveal: 0,
+  hintLocked: false
+};
+
+const $ = id => document.getElementById(id);
+const menu = $("menu"), levels = $("levels"), game = $("game"), result = $("result");
+const otherGames = $("otherGames"), contourGame = $("contourGame"), capitalGame = $("capitalGame");
+const scrambleGame = $("scrambleGame");
+
+/* Режим: "flags" | "contours" | "capitals" | "scramble" */
+let mode = "flags";
+
+function show(el) {
+  [menu, levels, game, result, otherGames, contourGame, capitalGame, scrambleGame].forEach(s => s.classList.add("hidden"));
+  el.classList.remove("hidden");
+  if (el === menu) Audio2.setScene("menu");
+  else if (el === levels || el === otherGames) Audio2.setScene("levels");
+  else if (el === game || el === contourGame || el === capitalGame || el === scrambleGame) Audio2.setScene("game");
+  else if (el === result) Audio2.setScene("result");
+  window.scrollTo(0, 0);
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function normalize(s) {
+  return String(s)
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[\u2018\u2019'`´]/g, "")
+    .replace(/[-–—_.,:;!?()"«»]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isCorrect(input, name) {
+  const n = normalize(input);
+  if (!n) return false;
+  if (n === normalize(name)) return true;
+  const aliases = ALIASES[name] || [];
+  return aliases.some(a => normalize(a) === n);
+}
+
+/* Проверка ответа для столицы */
+function isCapitalCorrect(input, capital) {
+  const n = normalize(input);
+  if (!n) return false;
+  if (n === normalize(capital)) return true;
+  const aliases = CAPITAL_ALIASES[capital] || [];
+  if (aliases.some(a => normalize(a) === n)) return true;
+  // Мягкая проверка: игрок может написать "город Таллин" и т.п.
+  return n.indexOf(normalize(capital)) !== -1;
+}
+
+function flagCode(name) {
+  const code = FLAG_CODE[name];
+  if (!code || code === "—") return "un";
+  return code;
+}
+
+function flagUrl(name) {
+  return `https://flagcdn.com/w640/${flagCode(name)}.png`;
+}
+
+/* ================= УРОВНИ ДЛЯ КОНТУРОВ, СТОЛИЦ И БУКВ ================= */
+const CONTOUR_LEVELS = {
+  easy: Object.keys(CONTOURS_LOW).slice(0, 12),
+  medium: [
+    ...Object.keys(CONTOURS_LOW).slice(6),
+    ...Object.keys(CONTOURS_HIGH).slice(0, 6)
+  ],
+  hard: Object.keys(CONTOURS_HIGH).slice(0, 12)
+};
+
+/* Для столиц берём только страны, у которых точно есть столица в CAPITALS */
+const CAPITAL_LEVELS = {
+  easy: LEVELS.easy.filter(c => CAPITALS[c]),
+  medium: LEVELS.medium.filter(c => CAPITALS[c]),
+  hard: LEVELS.hard.filter(c => CAPITALS[c])
+};
+
+/* Для игры «перемешанные буквы» — те же списки стран */
+const SCRAMBLE_LEVELS = {
+  easy: LEVELS.easy.slice(),
+  medium: LEVELS.medium.slice(),
+  hard: LEVELS.hard.slice()
+};
+
+/* ================= РЕНДЕР КОНТУРА В SVG ================= */
+function shapeToPath(shape, cx, cy, scale) {
+  const tx = ([x, y]) => [cx + (x - 50) * scale, cy + (y - 50) * scale];
+  if (shape.t === "poly") {
+    const pts = shape.p.map(tx);
+    return "M " + pts.map(p => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L ") + " Z";
+  }
+  if (shape.t === "circle") {
+    const [x, y] = tx([shape.x, shape.y]);
+    const rx = (shape.rx || 10) * scale;
+    const ry = (shape.ry || 10) * scale;
+    return `M ${x - rx} ${y} ` +
+      `A ${rx} ${ry} 0 1 1 ${x + rx} ${y} ` +
+      `A ${rx} ${ry} 0 1 1 ${x - rx} ${y} Z`;
+  }
+  if (shape.t === "rect") {
+    const [x1, y1] = tx([shape.x, shape.y]);
+    const [x2, y2] = tx([shape.x + shape.w, shape.y + shape.h]);
+    return `M ${x1} ${y1} L ${x2} ${y1} L ${x2} ${y2} L ${x1} ${y2} Z`;
+  }
+  return "";
+}
+
+function contourPathData(name) {
+  const shapes = CONTOURS_LOW[name] || CONTOURS_HIGH[name];
+  if (!shapes || !shapes.length) return "";
+  const cx = 500, cy = 300;
+  const scale = 5.2;
+  const paths = shapes.map(s => shapeToPath(s, cx, cy, scale));
+  return paths.join(" ");
+}
+
+function lockContourInput() {
+  $("cAnswer").disabled = true;
+  $("cBtnCheck").disabled = true;
+  $("cBtnCheck").classList.add("opacity-50");
+  $("cBtnSkip").disabled = true;
+  $("cBtnSkip").classList.add("opacity-50");
+}
+
+/* ================= ФЛАГИ ================= */
+function clearTimer() {
+  if (state.timer) {
+    clearTimeout(state.timer);
+    state.timer = null;
+  }
+}
+
+function clearCTimer() {
+  if (cstate.timer) {
+    clearTimeout(cstate.timer);
+    cstate.timer = null;
+  }
+}
+
+function clearKTimer() {
+  if (kstate.timer) {
+    clearTimeout(kstate.timer);
+    kstate.timer = null;
+  }
+}
+
+function clearSTimer() {
+  if (sstate.timer) {
+    clearTimeout(sstate.timer);
+    sstate.timer = null;
+  }
+}
+
+function updateSkipsUI() {
+  $("skipsLeft").textContent = state.skipsLeft;
+  const btn = $("btnSkip");
+  btn.textContent = `Пропустить (${state.skipsLeft})`;
+  if (state.skipsLeft <= 0) {
+    btn.disabled = true;
+    btn.classList.add("opacity-50", "cursor-not-allowed");
+  } else if (!state.answered) {
+    btn.disabled = false;
+    btn.classList.remove("opacity-50", "cursor-not-allowed");
+  }
+}
+
+function startLevel(level) {
+  clearTimer();
+  mode = "flags";
+  state.level = level;
+  state.queue = shuffle(LEVELS[level]);
+  state.index = 0;
+  state.score = 0;
+  state.skipsLeft = MAX_SKIPS;
+  state.answered = false;
+  $("score").textContent = "0";
+  updateSkipsUI();
+  show(game);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const name = state.queue[state.index];
+  const img = $("flagImg");
+  img.onerror = function () {
+    this.onerror = null;
+    this.src = "https://flagcdn.com/w640/un.png";
+  };
+  img.src = flagUrl(name);
+  img.alt = "Флаг";
+
+  $("progress").textContent = `Флаг ${state.index + 1} / ${state.queue.length}`;
+  $("bar").style.width = `${(state.index / state.queue.length) * 100}%`;
+  $("answer").value = "";
+  $("answer").disabled = false;
+  $("answer").focus();
+  $("feedback").textContent = "";
+  $("feedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg";
+  $("btnCheck").disabled = false;
+  $("btnCheck").classList.remove("opacity-50");
+  state.answered = false;
+  updateSkipsUI();
+}
+
+function lockInput() {
+  $("answer").disabled = true;
+  $("btnCheck").disabled = true;
+  $("btnCheck").classList.add("opacity-50");
+  $("btnSkip").disabled = true;
+  $("btnSkip").classList.add("opacity-50");
+}
+
+function checkAnswer() {
+  if (state.answered) return;
+  const name = state.queue[state.index];
+  const val = $("answer").value;
+  if (!val.trim()) {
+    $("answer").focus();
+    return;
+  }
+  state.answered = true;
+  const ok = isCorrect(val, name);
+  const fb = $("feedback");
+  if (ok) {
+    state.score++;
+    $("score").textContent = state.score;
+    fb.textContent = "✅ Правильно!";
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-emerald-400";
+    Audio2.sfxCorrect();
+  } else {
+    fb.textContent = `❌ Неверно. Правильный ответ: ${name}`;
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-rose-400";
+    Audio2.sfxWrong();
+  }
+  lockInput();
+  clearTimer();
+  state.timer = setTimeout(nextQuestion, ok ? 900 : 1800);
+}
+
+function nextQuestion() {
+  clearTimer();
+  state.index++;
+  if (state.index >= state.queue.length) {
+    finish();
+  } else {
+    renderQuestion();
+  }
+}
+
+function skipQuestion() {
+  if (state.answered) return;
+  if (state.skipsLeft <= 0) {
+    const fb = $("feedback");
+    fb.textContent = "⛔ Пропуски закончились";
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-rose-400";
+    return;
+  }
+  state.skipsLeft--;
+  const name = state.queue[state.index];
+  state.answered = true;
+  $("feedback").textContent = `⏭ Пропущено. Правильный ответ: ${name}`;
+  $("feedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-amber-400";
+  Audio2.sfxSkip();
+  lockInput();
+  updateSkipsUI();
+  clearTimer();
+  state.timer = setTimeout(nextQuestion, 1500);
+}
+
+function finish() {
+  clearTimer();
+  $("bar").style.width = "100%";
+  const total = state.queue.length;
+  const sc = state.score;
+  const pct = total ? Math.round((sc / total) * 100) : 0;
+  $("resultText").textContent = `Вы угадали ${sc} из ${total} флагов (${pct}%)`;
+  const names = { easy: "Лёгкий", medium: "Средний", hard: "Сложный" };
+  $("resultLevel").textContent = `Игра: Угадай флаг · Уровень: ${names[state.level]} · Пропусков использовано: ${MAX_SKIPS - state.skipsLeft}`;
+  show(result);
+  if (pct >= 60) Audio2.sfxWin(); else Audio2.sfxLose();
+}
+
+/* ================= КОНТУРЫ ================= */
+function updateCSkipsUI() {
+  $("cSkipsLeft").textContent = cstate.skipsLeft;
+  const btn = $("cBtnSkip");
+  btn.textContent = `Пропустить (${cstate.skipsLeft})`;
+  if (cstate.skipsLeft <= 0) {
+    btn.disabled = true;
+    btn.classList.add("opacity-50", "cursor-not-allowed");
+  } else if (!cstate.answered) {
+    btn.disabled = false;
+    btn.classList.remove("opacity-50", "cursor-not-allowed");
+  }
+}
+
+function startContourLevel(level) {
+  clearCTimer();
+  mode = "contours";
+  cstate.level = level;
+  const names = CONTOUR_LEVELS[level] || CONTOUR_LEVELS.easy;
+  cstate.queue = shuffle(names);
+  cstate.index = 0;
+  cstate.score = 0;
+  cstate.skipsLeft = MAX_SKIPS;
+  cstate.answered = false;
+  $("cScore").textContent = "0";
+  updateCSkipsUI();
+  show(contourGame);
+  renderContourQuestion();
+}
+
+function renderContourQuestion() {
+  const name = cstate.queue[cstate.index];
+  const path = $("contourPath");
+
+  const d = contourPathData(name);
+  path.setAttribute("d", d);
+  path.setAttribute("fill-rule", "evenodd");
+  path.setAttribute("clip-rule", "evenodd");
+  path.style.transition = "none";
+  path.style.opacity = "0";
+  requestAnimationFrame(() => {
+    path.style.transition = "opacity 250ms ease";
+    path.style.opacity = "1";
+  });
+
+  $("cProgress").textContent = `Контур ${cstate.index + 1} / ${cstate.queue.length}`;
+  $("cBar").style.width = `${(cstate.index / cstate.queue.length) * 100}%`;
+  $("cAnswer").value = "";
+  $("cAnswer").disabled = false;
+  $("cAnswer").focus();
+  $("cFeedback").textContent = "";
+  $("cFeedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg";
+  $("cBtnCheck").disabled = false;
+  $("cBtnCheck").classList.remove("opacity-50");
+  cstate.answered = false;
+  updateCSkipsUI();
+}
+
+function checkContourAnswer() {
+  if (cstate.answered) return;
+  const name = cstate.queue[cstate.index];
+  const val = $("cAnswer").value;
+  if (!val.trim()) {
+    $("cAnswer").focus();
+    return;
+  }
+  cstate.answered = true;
+  const ok = isCorrect(val, name);
+  const fb = $("cFeedback");
+  if (ok) {
+    cstate.score++;
+    $("cScore").textContent = cstate.score;
+    fb.textContent = "✅ Правильно!";
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-emerald-400";
+    Audio2.sfxCorrect();
+  } else {
+    fb.textContent = `❌ Неверно. Правильный ответ: ${name}`;
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-rose-400";
+    Audio2.sfxWrong();
+  }
+  lockContourInput();
+  clearCTimer();
+  cstate.timer = setTimeout(nextContourQuestion, ok ? 900 : 1800);
+}
+
+function nextContourQuestion() {
+  clearCTimer();
+  cstate.index++;
+  if (cstate.index >= cstate.queue.length) {
+    finishContour();
+  } else {
+    renderContourQuestion();
+  }
+}
+
+function skipContourQuestion() {
+  if (cstate.answered) return;
+  if (cstate.skipsLeft <= 0) {
+    const fb = $("cFeedback");
+    fb.textContent = "⛔ Пропуски закончились";
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-rose-400";
+    return;
+  }
+  cstate.skipsLeft--;
+  const name = cstate.queue[cstate.index];
+  cstate.answered = true;
+  $("cFeedback").textContent = `⏭ Пропущено. Правильный ответ: ${name}`;
+  $("cFeedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-amber-400";
+  Audio2.sfxSkip();
+  lockContourInput();
+  updateCSkipsUI();
+  clearCTimer();
+  cstate.timer = setTimeout(nextContourQuestion, 1500);
+}
+
+function finishContour() {
+  clearCTimer();
+  $("cBar").style.width = "100%";
+  const total = cstate.queue.length;
+  const sc = cstate.score;
+  const pct = total ? Math.round((sc / total) * 100) : 0;
+  $("resultText").textContent = `Вы угадали ${sc} из ${total} контуров (${pct}%)`;
+  const names = { easy: "Лёгкий", medium: "Средний", hard: "Сложный" };
+  $("resultLevel").textContent = `Игра: Угадай страну по контуру · Уровень: ${names[cstate.level]} · Пропусков использовано: ${MAX_SKIPS - cstate.skipsLeft}`;
+  show(result);
+  if (pct >= 60) Audio2.sfxWin(); else Audio2.sfxLose();
+}
+
+/* ================= СТОЛИЦЫ ================= */
+function countryToGenitive(country) {
+  /* Родительный падеж названия страны: «Эстонии», «Франции», «Ирана»... */
+  const c = country;
+  const irregular = {
+    "Россия":"России","США":"США","Великобритания":"Великобритании","Украина":"Украины",
+    "Польша":"Польши","Швеция":"Швеции","Норвегия":"Норвегии","Финляндия":"Финляндии",
+    "Турция":"Турции","Австралия":"Австралии","Греция":"Греции","Мексика":"Мексики",
+    "Казахстан":"Казахстана","Беларусь":"Беларуси","Чехия":"Чехии","Швейцария":"Швейцарии",
+    "Нидерланды":"Нидерландов","Бельгия":"Бельгии","Австрия":"Австрии","Португалия":"Португалии",
+    "Аргентина":"Аргентины","Шотландия":"Шотландии","Ирландия":"Ирландии","Дания":"Дании",
+    "Венгрия":"Венгрии","Румыния":"Румынии","Болгария":"Болгарии","Сербия":"Сербии",
+    "Хорватия":"Хорватии","Словакия":"Словакии","Южная Корея":"Южной Кореи","Индонезия":"Индонезии",
+    "Таиланд":"Таиланда","Вьетнам":"Вьетнама","Малайзия":"Малайзии","Филиппины":"Филиппин",
+    "Пакистан":"Пакистана","Иран":"Ирана","Ирак":"Ирака","Израиль":"Израиля",
+    "Марокко":"Марокко","Алжир":"Алжира","ЮАР":"ЮАР","Нигерия":"Нигерии","Кения":"Кении",
+    "Колумбия":"Колумбии","Чили":"Чили","Перу":"Перу","Куба":"Кубы","Уругвай":"Уругвая",
+    "Мальта":"Мальты","Исландия":"Исландии","Люксембург":"Люксембурга","Эстония":"Эстонии",
+    "Латвия":"Латвии","Литва":"Литвы","Словения":"Словении",
+    "Босния и Герцеговина":"Боснии и Герцеговины","Албания":"Албании",
+    "Северная Македония":"Северной Македонии","Черногория":"Черногории","Молдавия":"Молдавии",
+    "Грузия":"Грузии","Армения":"Армении","Азербайджан":"Азербайджана",
+    "Узбекистан":"Узбекистана","Кыргызстан":"Кыргызстана","Таджикистан":"Таджикистана",
+    "Монголия":"Монголии","Непал":"Непала","Шри-Ланка":"Шри-Ланки","Бангладеш":"Бангладеш",
+    "Мьянма":"Мьянмы","Камбоджа":"Камбоджи","Лаос":"Лаоса","Бутан":"Бутана","Бруней":"Брунея",
+    "Сейшелы":"Сейшел","Маврикий":"Маврикия","Фиджи":"Фиджи","Германия":"Германии",
+    "Франция":"Франции","Италия":"Италии","Испания":"Испании","Китай":"Китая","Япония":"Японии",
+    "Канада":"Канады","Бразилия":"Бразилии","Индия":"Индии","Египет":"Египта"
+  };
+  if (irregular[c]) return irregular[c];
+  if (/ия$/.test(c)) return c.slice(0, -1) + "и";
+  if (/ь$/.test(c)) return c.slice(0, -1) + "и";
+  if (/а$/.test(c)) return c.slice(0, -1) + "ы";
+  if (/й$/.test(c)) return c.slice(0, -1) + "я";
+  return c + "а";
+}
+
+function updateKSkipsUI() {
+  $("kSkipsLeft").textContent = kstate.skipsLeft;
+  const btn = $("kBtnSkip");
+  btn.textContent = `Пропустить (${kstate.skipsLeft})`;
+  if (kstate.skipsLeft <= 0) {
+    btn.disabled = true;
+    btn.classList.add("opacity-50", "cursor-not-allowed");
+  } else if (!kstate.answered) {
+    btn.disabled = false;
+    btn.classList.remove("opacity-50", "cursor-not-allowed");
+  }
+}
+
+function lockCapitalInput() {
+  $("kAnswer").disabled = true;
+  $("kBtnCheck").disabled = true;
+  $("kBtnCheck").classList.add("opacity-50");
+  $("kBtnSkip").disabled = true;
+  $("kBtnSkip").classList.add("opacity-50");
+  $("kBtnHint").disabled = true;
+  $("kBtnHint").classList.add("opacity-50");
+}
+
+function startCapitalLevel(level) {
+  clearKTimer();
+  mode = "capitals";
+  kstate.level = level;
+  const names = CAPITAL_LEVELS[level] && CAPITAL_LEVELS[level].length
+    ? CAPITAL_LEVELS[level]
+    : CAPITAL_LEVELS.easy;
+  kstate.queue = shuffle(names);
+  kstate.index = 0;
+  kstate.score = 0;
+  kstate.skipsLeft = MAX_SKIPS;
+  kstate.answered = false;
+  kstate.hintUsed = 0;
+  $("kScore").textContent = "0";
+  updateKSkipsUI();
+  show(capitalGame);
+  renderCapitalQuestion();
+}
+
+function renderCapitalQuestion() {
+  const country = kstate.queue[kstate.index];
+  const capital = CAPITALS[country][0];
+
+  $("kQuestion").textContent = `${countryToGenitive(country)}`;
+  $("kHint").textContent = "";
+  $("kBtnHint").disabled = false;
+  $("kBtnHint").classList.remove("opacity-50");
+  $("kBtnHint").textContent = "💡 Подсказка";
+
+  $("kProgress").textContent = `Вопрос ${kstate.index + 1} / ${kstate.queue.length}`;
+  $("kBar").style.width = `${(kstate.index / kstate.queue.length) * 100}%`;
+  $("kAnswer").value = "";
+  $("kAnswer").disabled = false;
+  $("kAnswer").focus();
+  $("kFeedback").textContent = "";
+  $("kFeedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg";
+  $("kBtnCheck").disabled = false;
+  $("kBtnCheck").classList.remove("opacity-50");
+  kstate.answered = false;
+  updateKSkipsUI();
+  void capital;
+}
+
+function checkCapitalAnswer() {
+  if (kstate.answered) return;
+  const country = kstate.queue[kstate.index];
+  const capital = CAPITALS[country][0];
+  const val = $("kAnswer").value;
+  if (!val.trim()) {
+    $("kAnswer").focus();
+    return;
+  }
+  kstate.answered = true;
+  const ok = isCapitalCorrect(val, capital);
+  const fb = $("kFeedback");
+  if (ok) {
+    kstate.score++;
+    $("kScore").textContent = kstate.score;
+    fb.textContent = "✅ Правильно!";
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-emerald-400";
+    Audio2.sfxCorrect();
+  } else {
+    fb.textContent = `❌ Неверно. Столица ${countryToGenitive(country)} — ${capital}`;
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-rose-400";
+    Audio2.sfxWrong();
+  }
+  lockCapitalInput();
+  clearKTimer();
+  kstate.timer = setTimeout(nextCapitalQuestion, ok ? 900 : 2000);
+}
+
+function nextCapitalQuestion() {
+  clearKTimer();
+  kstate.index++;
+  if (kstate.index >= kstate.queue.length) {
+    finishCapital();
+  } else {
+    renderCapitalQuestion();
+  }
+}
+
+function skipCapitalQuestion() {
+  if (kstate.answered) return;
+  if (kstate.skipsLeft <= 0) {
+    const fb = $("kFeedback");
+    fb.textContent = "⛔ Пропуски закончились";
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-rose-400";
+    return;
+  }
+  kstate.skipsLeft--;
+  const country = kstate.queue[kstate.index];
+  const capital = CAPITALS[country][0];
+  kstate.answered = true;
+  $("kFeedback").textContent = `⏭ Пропущено. Столица — ${capital}`;
+  $("kFeedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-amber-400";
+  Audio2.sfxSkip();
+  lockCapitalInput();
+  updateKSkipsUI();
+  clearKTimer();
+  kstate.timer = setTimeout(nextCapitalQuestion, 1700);
+}
+
+function showCapitalHint() {
+  if (kstate.answered) return;
+  const country = kstate.queue[kstate.index];
+  const hint = CAPITALS[country][1] || "";
+  $("kHint").textContent = `Подсказка: ${hint}`;
+  $("kBtnHint").disabled = true;
+  $("kBtnHint").classList.add("opacity-50");
+  $("kBtnHint").textContent = "💡 Подсказка использована";
+  kstate.hintUsed++;
+  Audio2.sfxClick();
+  $("kAnswer").focus();
+}
+
+function finishCapital() {
+  clearKTimer();
+  $("kBar").style.width = "100%";
+  const total = kstate.queue.length;
+  const sc = kstate.score;
+  const pct = total ? Math.round((sc / total) * 100) : 0;
+  $("resultText").textContent = `Вы угадали ${sc} из ${total} столиц (${pct}%)`;
+  const names = { easy: "Лёгкий", medium: "Средний", hard: "Сложный" };
+  $("resultLevel").textContent = `Игра: Угадай столицу страны · Уровень: ${names[kstate.level]} · Пропусков использовано: ${MAX_SKIPS - kstate.skipsLeft}`;
+  show(result);
+  if (pct >= 60) Audio2.sfxWin(); else Audio2.sfxLose();
+}
+
+/* ================= ПЕРЕМЕШАННЫЕ БУКВЫ ================= */
+function scrambleWord(word) {
+  /* Перемешиваем буквы так, чтобы результат не совпал с исходным.
+     Пробелы и дефисы сохраняются как разделители. */
+  const chars = word.split("");
+  const idxs = [];
+  chars.forEach((ch, i) => { if (ch !== " " && ch !== "-") idxs.push(i); });
+  if (idxs.length < 2) return word;
+
+  const original = idxs.map(i => chars[i]).join("");
+  let arr = original.split("");
+  let tries = 0;
+  do {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    tries++;
+  } while (arr.join("") === original && tries < 60);
+  if (arr.join("") === original) {
+    // принудительный сдвиг
+    arr = arr.slice(1).concat(arr.slice(0, 1));
+    if (arr.join("") === original) arr.reverse();
+  }
+  idxs.forEach((ci, k) => { chars[ci] = arr[k]; });
+  return chars.join("");
+}
+
+function updateSSkipsUI() {
+  $("sSkipsLeft").textContent = sstate.skipsLeft;
+  const btn = $("sBtnSkip");
+  btn.textContent = `Пропустить (${sstate.skipsLeft})`;
+  if (sstate.skipsLeft <= 0) {
+    btn.disabled = true;
+    btn.classList.add("opacity-50", "cursor-not-allowed");
+  } else if (!sstate.answered) {
+    btn.disabled = false;
+    btn.classList.remove("opacity-50", "cursor-not-allowed");
+  }
+}
+
+function lockScrambleInput() {
+  $("sAnswer").disabled = true;
+  $("sBtnCheck").disabled = true;
+  $("sBtnCheck").classList.add("opacity-50");
+  $("sBtnSkip").disabled = true;
+  $("sBtnSkip").classList.add("opacity-50");
+  $("sBtnHint").disabled = true;
+  $("sBtnHint").classList.add("opacity-50");
+}
+
+function startScrambleLevel(level) {
+  clearSTimer();
+  mode = "scramble";
+  sstate.level = level;
+  const names = SCRAMBLE_LEVELS[level] && SCRAMBLE_LEVELS[level].length
+    ? SCRAMBLE_LEVELS[level]
+    : SCRAMBLE_LEVELS.easy;
+  sstate.queue = shuffle(names);
+  sstate.index = 0;
+  sstate.score = 0;
+  sstate.skipsLeft = MAX_SKIPS;
+  sstate.answered = false;
+  sstate.hintUsed = 0;
+  sstate.revealed = [];
+  sstate.maxReveal = 0;
+  sstate.hintLocked = false;
+  $("sScore").textContent = "0";
+  updateSSkipsUI();
+  show(scrambleGame);
+  renderScrambleQuestion();
+}
+
+function renderScrambleQuestion() {
+  const name = sstate.queue[sstate.index];
+  sstate.scrambled = scrambleWord(name);
+  sstate.revealed = [];
+  sstate.hintUsed = 0;
+  sstate.hintLocked = false;
+
+  /* Ограничение: нельзя открыть все буквы — максимум половина слова (но не больше 3) */
+  const letters = name.replace(/[ -]/g, "").length;
+  let limit = Math.floor(letters / 2);
+  if (limit > 3) limit = 3;
+  if (limit < 1) limit = 1;
+  if (limit >= letters) limit = Math.max(1, letters - 1);
+  sstate.maxReveal = limit;
+
+  $("sWord").textContent = sstate.scrambled;
+  $("sHint").textContent = `Букв: ${letters}`;
+  $("sBtnHint").disabled = false;
+  $("sBtnHint").classList.remove("opacity-50");
+  $("sBtnHint").textContent = `💡 Открыть букву (${sstate.maxReveal})`;
+  $("sHintLimit").textContent = "Можно открыть часть букв — всё слово открывать нельзя";
+
+  $("sProgress").textContent = `Слово ${sstate.index + 1} / ${sstate.queue.length}`;
+  $("sBar").style.width = `${(sstate.index / sstate.queue.length) * 100}%`;
+  $("sAnswer").value = "";
+  $("sAnswer").disabled = false;
+  $("sAnswer").focus();
+  $("sFeedback").textContent = "";
+  $("sFeedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg";
+  $("sBtnCheck").disabled = false;
+  $("sBtnCheck").classList.remove("opacity-50");
+  sstate.answered = false;
+  updateSSkipsUI();
+}
+
+function checkScrambleAnswer() {
+  if (sstate.answered) return;
+  const name = sstate.queue[sstate.index];
+  const val = $("sAnswer").value;
+  if (!val.trim()) {
+    $("sAnswer").focus();
+    return;
+  }
+  sstate.answered = true;
+  const ok = isCorrect(val, name);
+  const fb = $("sFeedback");
+  if (ok) {
+    sstate.score++;
+    $("sScore").textContent = sstate.score;
+    fb.textContent = "✅ Правильно!";
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-emerald-400";
+    Audio2.sfxCorrect();
+  } else {
+    fb.textContent = `❌ Неверно. Правильный ответ: ${name}`;
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-rose-400";
+    Audio2.sfxWrong();
+  }
+  lockScrambleInput();
+  clearSTimer();
+  sstate.timer = setTimeout(nextScrambleQuestion, ok ? 900 : 2000);
+}
+
+function nextScrambleQuestion() {
+  clearSTimer();
+  sstate.index++;
+  if (sstate.index >= sstate.queue.length) {
+    finishScramble();
+  } else {
+    renderScrambleQuestion();
+  }
+}
+
+function skipScrambleQuestion() {
+  if (sstate.answered) return;
+  if (sstate.skipsLeft <= 0) {
+    const fb = $("sFeedback");
+    fb.textContent = "⛔ Пропуски закончились";
+    fb.className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-rose-400";
+    return;
+  }
+  sstate.skipsLeft--;
+  const name = sstate.queue[sstate.index];
+  sstate.answered = true;
+  $("sFeedback").textContent = `⏭ Пропущено. Правильный ответ: ${name}`;
+  $("sFeedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-amber-400";
+  Audio2.sfxSkip();
+  lockScrambleInput();
+  updateSSkipsUI();
+  clearSTimer();
+  sstate.timer = setTimeout(nextScrambleQuestion, 1700);
+}
+
+function showScrambleHint() {
+  if (sstate.answered) return;
+  if (sstate.hintLocked) {
+    $("sFeedback").textContent = "⛔ Больше букв открыть нельзя";
+    $("sFeedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-amber-400";
+    return;
+  }
+
+  const name = sstate.queue[sstate.index];
+  const answerLetters = name.replace(/[ -]/g, "").split("");
+  const scrambled = sstate.scrambled.split("");
+  const positions = [];
+  scrambled.forEach((ch, i) => { if (ch !== " " && ch !== "-") positions.push(i); });
+
+  /* Открываем по одной букве, но не больше sstate.maxReveal */
+  if (sstate.revealed.length >= sstate.maxReveal) {
+    sstate.hintLocked = true;
+    $("sBtnHint").disabled = true;
+    $("sBtnHint").classList.add("opacity-50");
+    $("sBtnHint").textContent = "💡 Лимит букв исчерпан";
+    $("sHintLimit").textContent = "Больше букв открывать нельзя — угадывайте!";
+    $("sFeedback").textContent = "⛔ Больше букв открыть нельзя";
+    $("sFeedback").className = "mt-3 min-h-[28px] text-center font-semibold text-lg text-amber-400";
+    return;
+  }
+
+  let target = null;
+  for (let p = 0; p < positions.length; p++) {
+    if (!sstate.revealed.includes(p)) { target = p; break; }
+  }
+  if (target === null) {
+    $("sBtnHint").disabled = true;
+    $("sBtnHint").classList.add("opacity-50");
+    $("sBtnHint").textContent = "💡 Все доступные буквы открыты";
+    return;
+  }
+
+  sstate.revealed.push(target);
+  sstate.hintUsed++;
+
+  const visible = scrambled.slice();
+  sstate.revealed.forEach((pos) => {
+    visible[positions[pos]] = answerLetters[pos] || "•";
+  });
+
+  $("sWord").textContent = visible.join("");
+  const left = sstate.maxReveal - sstate.revealed.length;
+  $("sHint").textContent = `Букв: ${positions.length} · открыто: ${sstate.revealed.length} из ${sstate.maxReveal}`;
+  Audio2.sfxClick();
+
+  if (left <= 0) {
+    sstate.hintLocked = true;
+    $("sBtnHint").disabled = true;
+    $("sBtnHint").classList.add("opacity-50");
+    $("sBtnHint").textContent = "💡 Лимит букв исчерпан";
+    $("sHintLimit").textContent = "Больше букв открывать нельзя — угадывайте!";
+  } else {
+    $("sBtnHint").textContent = `💡 Открыть букву (${left})`;
+  }
+  $("sAnswer").focus();
+}
+
+function finishScramble() {
+  clearSTimer();
+  $("sBar").style.width = "100%";
+  const total = sstate.queue.length;
+  const sc = sstate.score;
+  const pct = total ? Math.round((sc / total) * 100) : 0;
+  $("resultText").textContent = `Вы угадали ${sc} из ${total} стран (${pct}%)`;
+  const names = { easy: "Лёгкий", medium: "Средний", hard: "Сложный" };
+  $("resultLevel").textContent = `Игра: Угадай страну по перемешанным буквам · Уровень: ${names[sstate.level]} · Пропусков использовано: ${MAX_SKIPS - sstate.skipsLeft}`;
+  show(result);
+  if (pct >= 60) Audio2.sfxWin(); else Audio2.sfxLose();
+}
+
+/* ================= КНОПКА ЗВУКА ================= */
+const btnSound = $("btnSound");
+const hintSound = $("hintSound");
+
+function updateSoundUI() {
+  const on = Audio2.isEnabled();
+  btnSound.textContent = on ? "🔊" : "🔇";
+  btnSound.classList.toggle("ring-2", on);
+  btnSound.classList.toggle("ring-sky-400", on);
+  if (hintSound) hintSound.textContent = on
+    ? "Музыка включена 🎵"
+    : "Нажмите, чтобы включить музыку 🎵";
+}
+
+btnSound.addEventListener("click", () => {
+  const on = Audio2.setEnabled(!Audio2.isEnabled());
+  updateSoundUI();
+  if (on) Audio2.sfxClick();
+});
+
+let autoTried = false;
+function autoEnable() {
+  if (autoTried) return;
+  autoTried = true;
+  if (!Audio2.isEnabled()) {
+    Audio2.setEnabled(true);
+    updateSoundUI();
+  }
+  document.removeEventListener("pointerdown", autoEnable, true);
+  document.removeEventListener("keydown", autoEnable, true);
+}
+document.addEventListener("pointerdown", autoEnable, true);
+document.addEventListener("keydown", autoEnable, true);
+
+/* ================= СОБЫТИЯ ================= */
+function updateLevelsSubtitle() {
+  const sub = $("levelsSubtitle");
+  if (!sub) return;
+  if (mode === "contours") {
+    sub.textContent = "На каждом уровне 12 контуров";
+  } else if (mode === "capitals") {
+    sub.textContent = "На каждом уровне 30 вопросов о столицах";
+  } else if (mode === "scramble") {
+    sub.textContent = "На каждом уровне 30 слов с перемешанными буквами";
+  } else {
+    sub.textContent = "На каждом уровне 30 флагов";
+  }
+}
+
+$("btnPlay").addEventListener("click", () => { Audio2.sfxClick(); mode = "flags"; updateLevelsSubtitle(); show(levels); });
+$("btnOtherGames").addEventListener("click", () => { Audio2.sfxClick(); show(otherGames); });
+$("btnOtherBack").addEventListener("click", () => { Audio2.sfxClick(); show(menu); });
+$("btnContourGame").addEventListener("click", () => { Audio2.sfxClick(); mode = "contours"; updateLevelsSubtitle(); show(levels); });
+$("btnCapitalGame").addEventListener("click", () => { Audio2.sfxClick(); mode = "capitals"; updateLevelsSubtitle(); show(levels); });
+$("btnScrambleGame").addEventListener("click", () => { Audio2.sfxClick(); mode = "scramble"; updateLevelsSubtitle(); show(levels); });
+
+$("btnBack").addEventListener("click", () => {
+  Audio2.sfxClick();
+  if (mode === "contours" || mode === "capitals" || mode === "scramble") show(otherGames);
+  else show(menu);
+});
+
+document.querySelectorAll("[data-level]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    Audio2.sfxClick();
+    if (mode === "contours") startContourLevel(btn.dataset.level);
+    else if (mode === "capitals") startCapitalLevel(btn.dataset.level);
+    else if (mode === "scramble") startScrambleLevel(btn.dataset.level);
+    else startLevel(btn.dataset.level);
+  });
+});
+
+$("btnCheck").addEventListener("click", checkAnswer);
+$("btnSkip").addEventListener("click", skipQuestion);
+$("btnAgain").addEventListener("click", () => {
+  Audio2.sfxClick();
+  if (mode === "contours") startContourLevel(cstate.level);
+  else if (mode === "capitals") startCapitalLevel(kstate.level);
+  else if (mode === "scramble") startScrambleLevel(sstate.level);
+  else startLevel(state.level);
+});
+$("btnMenu").addEventListener("click", () => {
+  Audio2.sfxClick();
+  clearTimer();
+  clearCTimer();
+  clearKTimer();
+  clearSTimer();
+  show(menu);
+});
+$("btnQuit").addEventListener("click", () => {
+  Audio2.sfxClick();
+  clearTimer();
+  state.answered = true;
+  mode = "flags";
+  updateLevelsSubtitle();
+  show(levels);
+});
+
+$("answer").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (state.answered) {
+      clearTimer();
+      nextQuestion();
+    } else {
+      checkAnswer();
+    }
+  }
+});
+
+/* КОНТУРЫ: события */
+$("cBtnCheck").addEventListener("click", checkContourAnswer);
+$("cBtnSkip").addEventListener("click", skipContourQuestion);
+$("cBtnQuit").addEventListener("click", () => {
+  Audio2.sfxClick();
+  clearCTimer();
+  cstate.answered = true;
+  mode = "contours";
+  updateLevelsSubtitle();
+  show(levels);
+});
+$("cAnswer").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (cstate.answered) {
+      clearCTimer();
+      nextContourQuestion();
+    } else {
+      checkContourAnswer();
+    }
+  }
+});
+
+/* СТОЛИЦЫ: события */
+$("kBtnCheck").addEventListener("click", checkCapitalAnswer);
+$("kBtnSkip").addEventListener("click", skipCapitalQuestion);
+$("kBtnHint").addEventListener("click", showCapitalHint);
+$("kBtnQuit").addEventListener("click", () => {
+  Audio2.sfxClick();
+  clearKTimer();
+  kstate.answered = true;
+  mode = "capitals";
+  updateLevelsSubtitle();
+  show(levels);
+});
+$("kAnswer").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (kstate.answered) {
+      clearKTimer();
+      nextCapitalQuestion();
+    } else {
+      checkCapitalAnswer();
+    }
+  }
+});
+
+/* БУКВЫ: события */
+$("sBtnCheck").addEventListener("click", checkScrambleAnswer);
+$("sBtnSkip").addEventListener("click", skipScrambleQuestion);
+$("sBtnHint").addEventListener("click", showScrambleHint);
+$("sBtnQuit").addEventListener("click", () => {
+  Audio2.sfxClick();
+  clearSTimer();
+  sstate.answered = true;
+  mode = "scramble";
+  updateLevelsSubtitle();
+  show(levels);
+});
+$("sAnswer").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (sstate.answered) {
+      clearSTimer();
+      nextScrambleQuestion();
+    } else {
+      checkScrambleAnswer();
+    }
+  }
+});
+
+/* ================= ИНИЦИАЛИЗАЦИЯ ================= */
+updateSoundUI();
+updateSkipsUI();
+updateCSkipsUI();
+updateKSkipsUI();
+updateSSkipsUI();
+updateLevelsSubtitle();
+show(menu);
+</script>
+</body>
+</html>
